@@ -1,7 +1,11 @@
 package com.example.myapplication
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myapplication.data.WeatherApi
+import com.example.myapplication.data.WeatherLocalStorage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -13,10 +17,14 @@ data class WeatherState(
     val loading: Boolean = false
 )
 
-class WeatherViewModel : ViewModel() {
+class WeatherViewModel(private val application: Application) : AndroidViewModel(application) {
 
     private val api = WeatherApi()
-    private val repository = WeatherRepository(api = api)
+    private val localStorage by lazy {
+        val dao = (application as MyApp).database.weatherDao()
+        WeatherLocalStorage(dao)
+    }
+    private val repository = WeatherRepository(api = api, localStorage = localStorage)
 
     private val mutableState = MutableStateFlow(WeatherState())
 
